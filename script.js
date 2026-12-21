@@ -1,10 +1,10 @@
-/* =========================================
+/* 
    NEXSPEND - SUPABASE PERSONAL EXPENSE TRACKER
 
    1. Create a Supabase project.
    2. Run supabase.sql in the SQL Editor.
    3. Paste your project URL and anon/publishable key below.
-========================================= */
+ */
 
 const SUPABASE_URL = "https://ildxbxryehddlrejuweu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_oBDbH4iNKtHADHo5cP_Ikg_aCyMxrqT";
