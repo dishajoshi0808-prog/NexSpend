@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1A0003">
+  <title>NexSpend | Smart Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- AUTHENTICATION -->
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-brand">
+      <div class="logo auth-logo"><h1>Nex<span>Spend.</span></h1><p>Track every rupee.</p></div>
+      <div class="auth-pitch">
+        <span class="eyebrow">YOUR MONEY, IN FOCUS</span>
+        <h2>Spend with intention.<br><span>Live with clarity.</span></h2>
+        <p>A simple space to understand your spending, stay on budget, and make every rupee count.</p>
+      </div>
+      <p class="auth-footer">Personal finance, made clearer. ♥</p>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="show-login" type="button">Log in</button>
+          <button class="auth-tab" id="show-signup" type="button">Create account</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <h2>Welcome back</h2>
+          <p class="form-intro">Log in to see your personal dashboard.</p>
+          <label>Email address<input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input id="login-password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+          <button class="primary-btn" type="submit">Log in</button>
+          <button class="text-btn" id="forgot-password" type="button">Forgot password?</button>
+        </form>
+
+        <form id="signup-form" class="auth-form hidden">
+          <h2>Create your account</h2>
+          <p class="form-intro">Your spending data will be saved to your account.</p>
+          <label>Full name<input id="signup-name" type="text" autocomplete="name" placeholder="Your name" required maxlength="80"></label>
+          <label>Email address<input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input id="signup-password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required></label>
+          <label>Confirm password<input id="signup-confirm" type="password" autocomplete="new-password" placeholder="Enter password again" minlength="8" required></label>
+          <button class="primary-btn" type="submit">Create account</button>
+          <p class="tiny-note">By creating an account, you agree to use NexSpend responsibly. Your financial data is private to your account.</p>
+        </form>
+        <p id="auth-message" class="form-message" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIRST-TIME PROFILE SETUP -->
+  <main id="setup-screen" class="setup-screen hidden">
+    <div class="setup-card">
+      <div class="logo"><h1>Nex<span>Spend.</span></h1><p>Let's set up your money snapshot.</p></div>
+      <div class="setup-progress"><span></span></div>
+      <span class="eyebrow">FIRST-TIME SETUP</span>
+      <h2>Let's make this yours.</h2>
+      <p class="form-intro">Enter your starting details. You can update your budget later.</p>
+      <form id="setup-form">
+        <label>Full name<input id="setup-name" type="text" maxlength="80" required></label>
+        <label>Starting balance (₹)<input id="setup-balance" type="number" min="0" step="0.01" placeholder="e.g. 15000" required></label>
+        <label>Monthly budget (₹)<input id="setup-budget" type="number" min="1" step="0.01" placeholder="e.g. 10000" required></label>
+        <label>Monthly income (₹) <span class="optional">Optional</span><input id="setup-income" type="number" min="0" step="0.01" placeholder="Leave blank if you prefer"></label>
+        <button class="primary-btn" type="submit">Save and open dashboard</button>
+      </form>
+      <p id="setup-message" class="form-message" role="status"></p>
+    </div>
+  </main>
+
+  <!-- APPLICATION -->
+  <div id="app-screen" class="app-container hidden">
+    <aside class="sidebar">
+      <div class="logo"><h2>Nex<span>Spend.</span></h2><p>Track every rupee.</p></div>
+      <p class="menu-label">MENU</p>
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-link active" data-page="dashboard">▦ Dashboard</button>
+        <button class="nav-link" data-page="transactions">◷ Transactions</button>
+        <button class="nav-link" data-page="budgets">◈ Budgets</button>
+        <button class="nav-link" data-page="analytics">▤ Analytics</button>
+        <button class="nav-link" data-page="insights">✧ Smart Insights</button>
+      </nav>
+      <div class="sidebar-bottom"><p>Spend smarter.</p><p>Live better. ♥</p></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><span class="eyebrow" id="today-label">YOUR FINANCES</span><h1 id="page-title">Dashboard</h1><p id="welcome-line">Here's your financial overview.</p></div>
+        <div class="top-actions"><span id="user-name" class="user-chip"></span><button class="add-btn" id="add-expense-btn">+ Add Expense</button><button class="logout-btn" id="logout-btn" type="button">Log out</button></div>
+      </header>
+
+      <section id="page-dashboard" class="page-section">
+        <div class="summary-cards">
+          <article class="summary-card"><p>Available Balance</p><h2 id="total-balance">₹0</h2><span>Starting balance + income − expenses</span></article>
+          <article class="summary-card"><p>Total Expenses</p><h2 id="total-expenses">₹0</h2><span id="expense-period-label">This month</span></article>
+          <article class="summary-card"><p>Monthly Budget</p><h2 id="monthly-budget">₹0</h2><span>Your spending limit</span></article>
+          <article class="summary-card"><p>Remaining Budget</p><h2 id="remaining-budget">₹0</h2><span>Budget left this month</span></article>
+        </div>
+        <section class="dashboard-grid">
+          <article class="content-card budget-card">
+            <h3>Monthly Budget</h3><p>Your spending progress</p>
+            <div class="budget-info"><h2 id="budget-spent">₹0</h2><span id="budget-total-label">of ₹0</span></div>
+            <div class="progress-bar"><div class="progress" id="budget-progress"></div></div>
+            <p class="budget-note" id="budget-note">No spending recorded this month.</p>
+          </article>
+          <article class="content-card transactions-card">
+            <div class="card-heading"><h3>Recent Transactions</h3><button class="inline-link" data-page-link="transactions">View all</button></div>
+            <div id="recent-list" class="transaction-list"><p class="empty-message">No expenses recorded yet.</p></div>
+          </article>
+        </section>
+      </section>
+
+      <section id="page-transactions" class="page-section hidden">
+        <article class="content-card">
+          <div class="section-heading"><div><h3>All Transactions</h3><p>Your recorded expenses for this month.</p></div><input id="transaction-search" class="search-input" type="search" placeholder="Search transactions"></div>
+          <div id="all-transactions" class="full-transaction-list"></div>
+        </article>
+      </section>
+
+      <section id="page-budgets" class="page-section hidden">
+        <article class="content-card settings-card">
+          <h3>Budget settings</h3><p>Update your monthly budget and income details.</p>
+          <form id="budget-form" class="settings-form">
+            <label>Monthly budget (₹)<input id="edit-budget" type="number" min="1" step="0.01" required></label>
+            <label>Monthly income (₹) <span class="optional">Optional</span><input id="edit-income" type="number" min="0" step="0.01"></label>
+            <label>Starting balance (₹)<input id="edit-balance" type="number" min="0" step="0.01" required></label>
+            <button class="primary-btn" type="submit">Save changes</button>
+          </form>
+          <p id="budget-message" class="form-message" role="status"></p>
+        </article>
+      </section>
+
+      <section id="page-analytics" class="page-section hidden">
+        <article class="content-card analytics-card">
+          <h3>Spending by category</h3><p>Based on the expenses you've recorded this month.</p>
+          <div class="chart-wrap"><canvas id="category-chart" aria-label="Spending by category chart"></canvas></div>
+          <div id="category-breakdown" class="category-breakdown"></div>
+        </article>
+      </section>
+
+      <section id="page-insights" class="page-section hidden">
+        <article class="content-card">
+          <h3>Smart Insights</h3><p>Helpful observations based only on your recorded transactions.</p>
+          <div id="insights-list" class="insights-list"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD EXPENSE MODAL -->
+  <div class="modal-overlay" id="expense-modal" aria-hidden="true">
+    <div class="expense-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header"><div><h2 id="modal-title">Add New Expense</h2><p>Record where your money goes.</p></div><button class="close-btn" id="close-modal" type="button" aria-label="Close">&times;</button></div>
+      <form id="expense-form">
+        <div class="form-group"><label for="expense-title">Expense Name</label><input type="text" id="expense-title" placeholder="e.g. Lunch, Books, Travel" maxlength="100" required></div>
+        <div class="form-row">
+          <div class="form-group"><label for="expense-amount">Amount (₹)</label><input type="number" id="expense-amount" min="0.01" step="0.01" placeholder="0.00" required></div>
+          <div class="form-group"><label for="expense-category">Category</label><select id="expense-category" required><option value="">Select category</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Education</option><option>Entertainment</option><option>Bills</option><option>Health</option><option>Other</option></select></div>
+        </div>
+        <div class="form-group"><label for="expense-date">Date</label><input type="date" id="expense-date" required></div>
+        <div class="form-group"><label for="expense-note">Description (Optional)</label><textarea id="expense-note" rows="3" maxlength="300" placeholder="Add a small note..."></textarea></div>
+        <button type="submit" class="submit-btn" id="save-expense-btn">Save Expense</button>
+      </form>
+      <p id="expense-message" class="form-message" role="status"></p>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
